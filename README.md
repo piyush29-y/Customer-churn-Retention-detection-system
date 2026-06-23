@@ -11,16 +11,6 @@ A machine learning-based Customer Churn Prediction System that predicts whether 
 - Multiple datasets for testing and analysis
 - Customer retention analysis
 
-## Project Structure
-
-├── app.py                         # Main application file
-├── train_model.py                 # Model training script
-├── index.html                     # Frontend interface
-├── WA_Fn-UseC_-Telco-Customer-Churn.csv
-├── customer_churn_prediction_dataset.csv
-├── telecom_churn.csv
-├── gym_churn_us.csv
-└── README.md
 
 ## Technologies Used
 
@@ -76,5 +66,5 @@ The main objective of this project is to help businesses identify customers who 
 
 ## Author
 
-**Piysd**  
+**Piyush singh**  
 BCA Graduate | Machine Learning Enthusiast | Data Analyst
