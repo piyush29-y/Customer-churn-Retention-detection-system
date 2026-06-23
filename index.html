@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Churn Prediction</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(135deg,#6a82fb,#6a5acd);
+    display:flex;
+    justify-content:center;
+    padding:40px;
+}
+
+.container {
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    width:420px;
+}
+
+
+.box {
+    margin-top:15px;
+    background:#eef;
+    padding:10px;
+    border-radius:8px;
+}
+
+
+.file-label {
+    display: inline-block;
+    padding: 10px 15px;
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.file-label:hover {
+    transform: scale(1.05);
+}
+
+
+#fileName {
+    display: block;
+    margin-top: 8px;
+    font-size: 14px;
+}
+
+
+.analyze-btn {
+    margin-top: 10px;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #41dc16, #00ff15);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.analyze-btn:hover {
+    transform: scale(1.05);
+}
+
+
+.container {
+    max-height: 90vh;
+    overflow-y: auto;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>📊 Churn Prediction Dashboard</h2>
+
+<form action="/predict" method="POST" enctype="multipart/form-data" onsubmit="return validateFile()">
+
+    <label class="file-label">
+        📂 Choose File
+        <input type="file" name="file" id="fileInput" hidden onchange="showFileName()">
+    </label>
+
+    <span id="fileName">No file selected</span>
+
+    <button type="submit" class="analyze-btn">🚀 Analyze</button>
+
+</form>
+
+{% if error %}
+<p style="color:red">{{ error }}</p>
+{% endif %}
+
+
+{% if status %}
+<div class="box">
+<h3>Prediction</h3>
+<p>{{ status }}</p>
+<p>{{ risk }}</p>
+</div>
+{% endif %}
+
+
+{% if total %}
+<div class="box">
+<p>Total: {{ total }}</p>
+<p>Churned: {{ churned }}</p>
+<p>Stayed: {{ stayed }}</p>
+</div>
+{% endif %}
+
+
+{% if reasons %}
+<div class="box">
+<h3>📌 Why Customers Are Churning</h3>
+<ul>
+{% for r in reasons %}
+<li>{{ r }}</li>
+{% endfor %}
+</ul>
+</div>
+{% endif %}
+
+
+{% if high_risk is defined %}
+<div class="box">
+<h3>📊 Risk Segmentation</h3>
+<p>🔴 High: {{ high_risk }}</p>
+<p>🟡 Medium: {{ medium_risk }}</p>
+<p>🟢 Low: {{ low_risk }}</p>
+</div>
+{% endif %}
+
+
+{% if total %}
+<div class="box">
+<canvas id="pieChart"></canvas>
+</div>
+{% endif %}
+
+
+{% if high_risk is defined %}
+<div class="box">
+<canvas id="riskChart"></canvas>
+</div>
+{% endif %}
+
+<script>
+function showFileName() {
+    const input = document.getElementById("fileInput");
+    const fileName = document.getElementById("fileName");
+
+    if (input.files.length > 0) {
+        fileName.textContent = input.files[0].name;
+    }
+}
+
+function validateFile() {
+    const input = document.getElementById("fileInput");
+
+    if (input.files.length === 0) {
+        alert("No file selected! Please choose a file first.");
+        return false;
+    }
+    return true;
+}
+
+{% if total %}
+new Chart(document.getElementById("pieChart"), {
+    type: "pie",
+    data: {
+        labels: ["Churned", "Stayed"],
+        datasets: [{
+            data: [{{ churned }}, {{ stayed }}]
+        }]
+    }
+});
+{% endif %}
+
+
+{% if high_risk is defined %}
+new Chart(document.getElementById("riskChart"), {
+    type: "bar",
+    data: {
+        labels: ["High", "Medium", "Low"],
+        datasets: [{
+            data: [{{ high_risk }}, {{ medium_risk }}, {{ low_risk }}]
+        }]
+    }
+});
+{% endif %}
+</script>
+
+</div>
+
+</body>
+</html>
+
